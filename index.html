@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smart Inventory System</title>
+<style>
+body{
+font-family: Arial, sans-serif;
+background:#eef2f7;
+margin:0;
+padding:0;
+}
+
+/* Header */
+.header{
+background:#2c7be5;
+color:white;
+padding:18px;
+text-align:center;
+font-size:22px;
+font-weight:bold;
+}
+/* Main container */
+.container{
+max-width:900px;
+margin:auto;
+padding:20px;
+}
+
+/* Button panel */
+
+.controls{
+display:flex;
+flex-wrap:wrap;
+gap:10px;
+justify-content:center;
+margin-bottom:20px;
+}
+
+button{
+padding:12px 18px;
+border:none;
+border-radius:6px;
+background:#2c7be5;
+color:white;
+font-size:14px;
+cursor:pointer;
+transition:0.2s;
+}
+
+button:hover{
+background:#1a5fd1;
+transform:scale(1.05);
+}
+
+/* Card */
+
+.card{
+background:white;
+border-radius:8px;
+box-shadow:0 4px 10px rgba(0,0,0,0.1);
+padding:15px;
+}
+
+/* Table */
+
+table{
+width:100%;
+border-collapse:collapse;
+margin-top:10px;
+}
+
+th,td{
+padding:10px;
+border-bottom:1px solid #ddd;
+text-align:left;
+}
+
+th{
+background:#f3f6fa;
+}
+
+tr:hover{
+background:#f8fbff;
+}
+
+/* Status colors */
+
+.ok{
+color:green;
+font-weight:bold;
+}
+
+.warning{
+color:#e67e22;
+font-weight:bold;
+}
+
+.danger{
+color:red;
+font-weight:bold;
+}
+
+</style>
+</head>
+<body>
+<div class="header">
+Smart Inventory Dashboard
+</div>
+<div class="container">
+<div class="controls">
+<button onclick="viewStock()">View Stock</button>
+<button onclick="checkExpiry()">Expiry Alert</button>
+<button onclick="aiAnalysis()">AI Analysis</button>
+</div>
+<div class="card">
+<table id="resultTable">
+<thead>
+<tr>
+<th>Item</th>
+<th>Stock</th>
+<th>Info</th>
+</tr>
+</thead>
+<tbody></tbody>
+</table>
+</div>
+</div>
+<script>
+const BASE_URL =
+"https://script.google.com/macros/s/AKfycbzWAN0xVgEUWVRn_DDr7A8hgEMS9e9BENPRbunEmSrJaA0sxsrhIEJyIv1JdQsQuD25/exec";
+function viewStock(){
+fetch(BASE_URL + "?action=viewStock")
+.then(res => res.json())
+.then(data => {
+let table = document.querySelector("#resultTable tbody");
+table.innerHTML="";
+data.forEach(row => {
+let tr=document.createElement("tr");
+tr.innerHTML=
+"<td>"+row.name+"</td>"+
+"<td>"+row.stock+"</td>"+
+"<td class='ok'>Available</td>";
+table.appendChild(tr);
+});
+});
+}
+function checkExpiry(){
+fetch(BASE_URL + "?action=checkExpiry")
+.then(res => res.json())
+.then(data => {
+let table = document.querySelector("#resultTable tbody");
+table.innerHTML="";
+data.forEach(row => {
+let status="warning";
+if(row.daysRemaining<=1){
+status="danger";
+}
+let tr=document.createElement("tr");
+tr.innerHTML=
+"<td>"+row.name+"</td>"+
+"<td>-</td>"+
+"<td class='"+status+"'>Expires in "+row.daysRemaining+" days</td>";
+table.appendChild(tr);
+});
+});
+}
+function aiAnalysis(){
+fetch(BASE_URL + "?action=aiAnalysis")
+.then(res => res.json())
+.then(data => {
+let table = document.querySelector("#resultTable tbody");
+table.innerHTML="";
+data.forEach(row => {
+let color="ok";
+if(row.recommendation.includes("Urgent")){
+color="danger";
+}
+else if(row.recommendation.includes("Soon")){
+color="warning";
+}
+
+let tr=document.createElement("tr");
+
+tr.innerHTML=
+"<td>"+row.item+"</td>"+
+"<td>"+row.stock+"</td>"+
+"<td class='"+color+"'>"+row.recommendation+"</td>";
+
+table.appendChild(tr);
+
+});
+
+});
+
+}
+
+</script>
+
+</body>
+</html>
+
